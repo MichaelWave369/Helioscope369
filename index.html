@@ -1,0 +1,2869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Helioscope369 — Field Observatory &amp; Evidence Map</title>
+  <style>
+    /* =====================================================================
+       HELIOSCOPE369 — Brass, Walnut & Parchment Design Tokens
+       Zero external CDN dependencies. Pure local-first HTML / CSS / JS.
+       "A home first. An interface second."
+       ===================================================================== */
+    :root {
+      --walnut-deep: #15100d;
+      --walnut-bg: #1c1612;
+      --walnut-surface: #261e18;
+      --walnut-elevated: #2f251d;
+      --walnut-hover: #382c22;
+
+      --brass: #d4a24c;
+      --brass-bright: #e6b85c;
+      --brass-soft: #f0d394;
+      --brass-muted: #9e7736;
+      --brass-dim: #6e5225;
+      --brass-border: rgba(212, 162, 76, 0.28);
+      --brass-border-strong: rgba(230, 184, 92, 0.56);
+      --amber-glow: rgba(212, 162, 76, 0.14);
+      --amber-glow-soft: rgba(212, 162, 76, 0.06);
+
+      --parchment: #f3ead8;
+      --parchment-soft: #dfd2b9;
+      --parchment-muted: #b0a084;
+      --parchment-dim: #807159;
+
+      /* Evidence Gate semantic accents — warm, muted, editorial */
+      --ev-observed: #7fb685;
+      --ev-observed-bg: rgba(127, 182, 133, 0.13);
+      --ev-observed-bd: rgba(127, 182, 133, 0.42);
+
+      --ev-documented: #7ea8be;
+      --ev-documented-bg: rgba(126, 168, 190, 0.13);
+      --ev-documented-bd: rgba(126, 168, 190, 0.42);
+
+      --ev-proposed: #e6b85c;
+      --ev-proposed-bg: rgba(230, 184, 92, 0.14);
+      --ev-proposed-bd: rgba(230, 184, 92, 0.46);
+
+      --ev-simulated: #c990c2;
+      --ev-simulated-bg: rgba(201, 144, 194, 0.13);
+      --ev-simulated-bd: rgba(201, 144, 194, 0.42);
+
+      --ev-unknown: #b8a99a;
+      --ev-unknown-bg: rgba(184, 169, 154, 0.13);
+      --ev-unknown-bd: rgba(184, 169, 154, 0.42);
+
+      --flag-bg: rgba(196, 114, 72, 0.13);
+      --flag-bd: rgba(214, 130, 82, 0.48);
+      --flag-text: #f0b08a;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-desk: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(240, 211, 148, 0.08);
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(240, 211, 148, 0.06);
+
+      --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      --transition: 180ms ease;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--walnut-bg);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% 0%, rgba(212, 162, 76, 0.11), transparent 70%),
+        radial-gradient(circle at 88% 82%, rgba(212, 162, 76, 0.05), transparent 40%),
+        linear-gradient(180deg, #1f1813 0%, #19130f 55%, #15100d 100%);
+      color: var(--parchment);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Subtle desk-instrument astrolabe watermark in background */
+    .ambient-astrolabe {
+      position: fixed;
+      top: -120px;
+      right: -120px;
+      width: 440px;
+      height: 440px;
+      opacity: 0.045;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    a {
+      color: var(--brass-bright);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--brass-bright);
+      outline-offset: 2px;
+    }
+
+    /* =====================================================================
+       HEADER & NAVIGATION
+       ===================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(180deg, rgba(28, 22, 18, 0.96), rgba(24, 19, 15, 0.94));
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--brass-border);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .header-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 14px 20px 0;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-emblem {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(230, 184, 92, 0.24), rgba(38, 30, 24, 0.9));
+      border: 1px solid var(--brass-border-strong);
+      box-shadow: 0 0 18px rgba(212, 162, 76, 0.16), inset 0 1px 0 rgba(240, 211, 148, 0.3);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--parchment);
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-text h1 .numeral {
+      color: var(--brass-bright);
+      font-weight: 600;
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--parchment-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.015em;
+      border: 1px solid var(--brass-border);
+      background: var(--walnut-surface);
+      color: var(--parchment);
+      transition: background var(--transition), border-color var(--transition), transform var(--transition);
+    }
+
+    .btn:hover {
+      background: var(--walnut-hover);
+      border-color: var(--brass-border-strong);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-brass {
+      background: linear-gradient(180deg, #deb056, #bd8c35);
+      border-color: #f0d394;
+      color: #1a130e;
+      box-shadow: 0 2px 10px rgba(212, 162, 76, 0.22);
+    }
+
+    .btn-brass:hover {
+      background: linear-gradient(180deg, #ecc26c, #c9973e);
+      border-color: #f6e1ae;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: rgba(212, 162, 76, 0.2);
+      color: var(--parchment-soft);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(212, 162, 76, 0.1);
+      border-color: var(--brass-border);
+    }
+
+    .btn-danger {
+      background: rgba(168, 66, 52, 0.16);
+      border-color: rgba(214, 110, 92, 0.45);
+      color: #f2b4a8;
+    }
+
+    .btn-danger:hover {
+      background: rgba(168, 66, 52, 0.28);
+      border-color: rgba(235, 130, 112, 0.65);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+
+    /* Lens Tabs */
+    .lens-nav {
+      display: flex;
+      gap: 4px;
+      margin-top: 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .lens-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .lens-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px 11px;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      background: transparent;
+      color: var(--parchment-muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: color var(--transition), background var(--transition), border-color var(--transition);
+    }
+
+    .lens-tab:hover {
+      color: var(--parchment);
+      background: rgba(212, 162, 76, 0.06);
+    }
+
+    .lens-tab[aria-selected="true"] {
+      color: var(--brass-soft);
+      background: linear-gradient(180deg, rgba(212, 162, 76, 0.14), rgba(38, 30, 24, 0.65));
+      border-color: var(--brass-border);
+    }
+
+    .lens-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--brass-bright);
+      box-shadow: 0 0 10px rgba(230, 184, 92, 0.5);
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(212, 162, 76, 0.14);
+      color: var(--brass-soft);
+      border: 1px solid rgba(212, 162, 76, 0.25);
+    }
+
+    /* =====================================================================
+       MAIN WORKSPACE
+       ===================================================================== */
+    .main-wrap {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 22px 20px 36px;
+    }
+
+    .lens-panel {
+      display: none;
+      animation: panelFade 220ms ease;
+    }
+
+    .lens-panel.active {
+      display: block;
+    }
+
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Intro / Epigraph Ribbon */
+    .lens-intro {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(212, 162, 76, 0.18);
+    }
+
+    .lens-intro h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--parchment);
+      letter-spacing: 0.01em;
+    }
+
+    .lens-intro p {
+      margin: 4px 0 0;
+      max-width: 68ch;
+      font-size: 0.9rem;
+      color: var(--parchment-muted);
+    }
+
+    .motto-tag {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.86rem;
+      color: var(--brass-soft);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(212, 162, 76, 0.28);
+      background: rgba(212, 162, 76, 0.06);
+      white-space: nowrap;
+    }
+
+    /* Metric Strip */
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: linear-gradient(165deg, var(--walnut-surface), #201914);
+      border: 1px solid var(--brass-border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--parchment-dim);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      margin-top: 4px;
+      font-family: var(--font-serif);
+      font-size: 1.38rem;
+      font-weight: 700;
+      color: var(--brass-soft);
+      line-height: 1.2;
+    }
+
+    .stat-note {
+      margin-top: 3px;
+      font-size: 0.75rem;
+      color: var(--parchment-muted);
+    }
+
+    /* Filter Chips & Toolbars */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .chip-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 162, 76, 0.24);
+      background: var(--walnut-surface);
+      color: var(--parchment-soft);
+      font-size: 0.79rem;
+      font-weight: 600;
+      transition: all var(--transition);
+    }
+
+    .filter-chip:hover {
+      border-color: var(--brass-border-strong);
+      background: var(--walnut-hover);
+    }
+
+    .filter-chip.active {
+      background: rgba(212, 162, 76, 0.18);
+      border-color: var(--brass-bright);
+      color: var(--brass-soft);
+      box-shadow: 0 0 12px rgba(212, 162, 76, 0.14);
+    }
+
+    .filter-chip .mini-count {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      opacity: 0.85;
+    }
+
+    .search-input, .select-input, .text-input, .textarea-input {
+      background: var(--walnut-deep);
+      border: 1px solid rgba(212, 162, 76, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-size: 0.85rem;
+      color: var(--parchment);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .search-input:focus, .select-input:focus, .text-input:focus, .textarea-input:focus {
+      outline: none;
+      border-color: var(--brass-bright);
+      box-shadow: 0 0 0 2px rgba(212, 162, 76, 0.18);
+    }
+
+    .search-input {
+      min-width: 220px;
+      max-width: 100%;
+    }
+
+    /* Evidence Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .badge-observed {
+      color: var(--ev-observed);
+      background: var(--ev-observed-bg);
+      border-color: var(--ev-observed-bd);
+    }
+
+    .badge-documented {
+      color: var(--ev-documented);
+      background: var(--ev-documented-bg);
+      border-color: var(--ev-documented-bd);
+    }
+
+    .badge-proposed {
+      color: var(--ev-proposed);
+      background: var(--ev-proposed-bg);
+      border-color: var(--ev-proposed-bd);
+    }
+
+    .badge-simulated {
+      color: var(--ev-simulated);
+      background: var(--ev-simulated-bg);
+      border-color: var(--ev-simulated-bd);
+    }
+
+    .badge-unknown {
+      color: var(--ev-unknown);
+      background: var(--ev-unknown-bg);
+      border-color: var(--ev-unknown-bd);
+    }
+
+    .badge-flag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--flag-text);
+      background: var(--flag-bg);
+      border: 1px solid var(--flag-bd);
+      white-space: nowrap;
+    }
+
+    /* =====================================================================
+       LENS 1: LINEAGE CROSSWALK
+       ===================================================================== */
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .track-card {
+      background: linear-gradient(180deg, rgba(38, 30, 24, 0.94), rgba(29, 22, 17, 0.96));
+      border: 1px solid var(--brass-border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px 20px;
+      box-shadow: var(--shadow-desk);
+    }
+
+    .track-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed rgba(212, 162, 76, 0.25);
+    }
+
+    .track-title-wrap h3 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      color: var(--brass-soft);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .track-title-wrap p {
+      margin: 3px 0 0;
+      font-size: 0.83rem;
+      color: var(--parchment-muted);
+    }
+
+    .track-summary-pill {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--parchment-soft);
+      background: rgba(212, 162, 76, 0.08);
+      border: 1px solid rgba(212, 162, 76, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+    }
+
+    .nodes-rail {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      position: relative;
+    }
+
+    .lineage-node {
+      position: relative;
+      text-align: left;
+      width: 100%;
+      background: linear-gradient(170deg, var(--walnut-elevated), #221a14);
+      border: 1px solid rgba(212, 162, 76, 0.26);
+      border-radius: var(--radius-md);
+      padding: 14px 15px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-card);
+      transition: transform var(--transition), border-color var(--transition), background var(--transition), box-shadow var(--transition);
+    }
+
+    .lineage-node:hover {
+      transform: translateY(-2px);
+      border-color: var(--brass-bright);
+      background: linear-gradient(170deg, var(--walnut-hover), #281f18);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(230, 184, 92, 0.18);
+    }
+
+    .node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .node-step {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--brass);
+      letter-spacing: 0.06em;
+    }
+
+    .node-title {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--parchment);
+      line-height: 1.3;
+    }
+
+    .node-date {
+      font-size: 0.76rem;
+      color: var(--parchment-dim);
+      font-family: var(--font-mono);
+    }
+
+    .node-excerpt {
+      font-size: 0.82rem;
+      color: var(--parchment-soft);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .node-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid rgba(212, 162, 76, 0.12);
+      font-size: 0.74rem;
+      color: var(--brass-soft);
+    }
+
+    .node-arrow-hint {
+      opacity: 0.8;
+      font-weight: 600;
+    }
+
+    /* Connector arrow between nodes on wide screens */
+    @media (min-width: 980px) {
+      .lineage-node:not(:last-child)::after {
+        content: "→";
+        position: absolute;
+        right: -13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--brass-muted);
+        font-size: 1rem;
+        font-weight: 700;
+        pointer-events: none;
+        z-index: 2;
+      }
+    }
+
+    /* =====================================================================
+       LENS 2: EVIDENCE GATE
+       ===================================================================== */
+    .legend-bar {
+      background: linear-gradient(90deg, rgba(212, 162, 76, 0.1), rgba(38, 30, 24, 0.9), rgba(212, 162, 76, 0.06));
+      border: 1px solid var(--brass-border);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .legend-title {
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      color: var(--brass-soft);
+      font-style: italic;
+    }
+
+    .legend-counts {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .evidence-card {
+      background: linear-gradient(170deg, var(--walnut-surface), #201914);
+      border: 1px solid var(--brass-border);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: var(--shadow-card);
+      transition: border-color var(--transition), transform var(--transition);
+    }
+
+    .evidence-card:hover {
+      border-color: var(--brass-border-strong);
+      transform: translateY(-1px);
+    }
+
+    .evidence-card.private-card {
+      border-color: rgba(126, 168, 190, 0.42);
+      background: linear-gradient(170deg, rgba(36, 32, 28, 0.98), #1c1714);
+    }
+
+    .ev-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ev-lineage-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--parchment-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .ev-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--parchment);
+      line-height: 1.3;
+    }
+
+    .ev-summary {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--parchment-soft);
+      line-height: 1.48;
+    }
+
+    .ev-basis {
+      font-size: 0.77rem;
+      color: var(--parchment-muted);
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      background: rgba(18, 14, 11, 0.55);
+      border-left: 2px solid var(--brass-dim);
+    }
+
+    .ev-card-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid rgba(212, 162, 76, 0.12);
+    }
+
+    .ev-date {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--parchment-dim);
+    }
+
+    .ev-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 20px;
+      border: 1px dashed var(--brass-border);
+      border-radius: var(--radius-md);
+      color: var(--parchment-muted);
+      background: rgba(28, 22, 18, 0.5);
+    }
+
+    /* =====================================================================
+       LENS 3: SCOUT & BLOOM BOARD
+       ===================================================================== */
+    .rules-banner {
+      background: linear-gradient(135deg, rgba(212, 162, 76, 0.12), rgba(38, 30, 24, 0.94));
+      border: 1px solid var(--brass-border-strong);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .rules-banner h3 {
+      margin: 0 0 10px;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      color: var(--brass-soft);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px 16px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .rules-grid li {
+      font-size: 0.84rem;
+      color: var(--parchment-soft);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rules-grid li::before {
+      content: "◆";
+      color: var(--brass);
+      font-size: 0.65rem;
+      flex-shrink: 0;
+    }
+
+    .section-heading {
+      margin: 24px 0 12px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-heading h3 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      color: var(--parchment);
+    }
+
+    .section-heading span {
+      font-size: 0.8rem;
+      color: var(--parchment-muted);
+    }
+
+    .blooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .bloom-card {
+      text-align: left;
+      width: 100%;
+      background: linear-gradient(170deg, var(--walnut-surface), #201914);
+      border: 1px solid var(--brass-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-card);
+      transition: transform var(--transition), border-color var(--transition), background var(--transition);
+    }
+
+    .bloom-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--brass-bright);
+      background: linear-gradient(170deg, var(--walnut-hover), #271f18);
+    }
+
+    .bloom-id {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--brass-bright);
+      letter-spacing: 0.06em;
+    }
+
+    .bloom-title {
+      font-family: var(--font-serif);
+      font-size: 1.03rem;
+      font-weight: 700;
+      color: var(--parchment);
+    }
+
+    .bloom-desc {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--parchment-muted);
+      line-height: 1.45;
+    }
+
+    .bloom-status {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid rgba(212, 162, 76, 0.12);
+      font-size: 0.73rem;
+      font-family: var(--font-mono);
+      color: var(--parchment-dim);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* FB-004: Intentionally empty respectful brass frame for Glimmer */
+    .bloom-card.bloom-empty-glimmer {
+      cursor: default;
+      background: linear-gradient(160deg, rgba(28, 22, 18, 0.55), rgba(21, 16, 13, 0.85));
+      border: 1.5px solid var(--brass-muted);
+      box-shadow: inset 0 0 28px rgba(212, 162, 76, 0.06), 0 4px 16px rgba(0, 0, 0, 0.28);
+      padding: 8px;
+    }
+
+    .bloom-card.bloom-empty-glimmer:hover {
+      transform: none;
+      border-color: var(--brass-muted);
+      background: linear-gradient(160deg, rgba(28, 22, 18, 0.55), rgba(21, 16, 13, 0.85));
+    }
+
+    .glimmer-inner-frame {
+      flex: 1;
+      border: 1px dashed rgba(212, 162, 76, 0.42);
+      border-radius: calc(var(--radius-md) - 4px);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 9px;
+      min-height: 162px;
+    }
+
+    .glimmer-lock-note {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.86rem;
+      color: var(--brass-soft);
+      margin: 0;
+    }
+
+    .glimmer-sub {
+      font-size: 0.74rem;
+      color: var(--parchment-dim);
+      margin: 0;
+      max-width: 24ch;
+    }
+
+    /* Crew Grid */
+    .crew-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .crew-card {
+      background: linear-gradient(170deg, var(--walnut-surface), #201914);
+      border: 1px solid var(--brass-border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      box-shadow: var(--shadow-card);
+    }
+
+    .crew-crest {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1rem;
+      border: 1px solid var(--brass-border-strong);
+      background: rgba(212, 162, 76, 0.14);
+      color: var(--brass-soft);
+    }
+
+    .crew-meta h4 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      color: var(--parchment);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .crew-role {
+      font-size: 0.77rem;
+      color: var(--brass);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .crew-note {
+      font-size: 0.8rem;
+      color: var(--parchment-muted);
+      margin: 5px 0 0;
+      line-height: 1.4;
+    }
+
+    .crosswalk-callout {
+      margin-top: 16px;
+      background: var(--flag-bg);
+      border: 1px solid var(--flag-bd);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      font-size: 0.84rem;
+      color: var(--parchment-soft);
+    }
+
+    .crosswalk-callout strong {
+      color: var(--flag-text);
+    }
+
+    /* =====================================================================
+       DRAWER & MODALS
+       ===================================================================== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 9, 7, 0.72);
+      backdrop-filter: blur(3px);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease;
+    }
+
+    .overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(460px, 100vw);
+      background: linear-gradient(180deg, #271f19, #1c1612);
+      border-left: 1px solid var(--brass-border-strong);
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.55);
+      z-index: 70;
+      transform: translateX(100%);
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--brass-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .drawer-header h3 {
+      margin: 6px 0 0;
+      font-family: var(--font-serif);
+      font-size: 1.24rem;
+      color: var(--parchment);
+      line-height: 1.25;
+    }
+
+    .drawer-body {
+      padding: 18px 20px 26px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-section {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(18, 14, 11, 0.5);
+      border: 1px solid rgba(212, 162, 76, 0.18);
+    }
+
+    .drawer-section.proposed-box {
+      border-color: rgba(230, 184, 92, 0.38);
+      background: rgba(230, 184, 92, 0.06);
+    }
+
+    .drawer-section.flag-box {
+      border-color: var(--flag-bd);
+      background: var(--flag-bg);
+    }
+
+    .drawer-section h4 {
+      margin: 0 0 6px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brass-soft);
+      font-family: var(--font-mono);
+    }
+
+    .drawer-section.flag-box h4 {
+      color: var(--flag-text);
+    }
+
+    .drawer-section p, .drawer-section ul {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--parchment-soft);
+      line-height: 1.5;
+    }
+
+    .drawer-section ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .icon-close {
+      background: transparent;
+      border: 1px solid rgba(212, 162, 76, 0.25);
+      color: var(--parchment-soft);
+      border-radius: var(--radius-sm);
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .icon-close:hover {
+      background: rgba(212, 162, 76, 0.12);
+      border-color: var(--brass-bright);
+    }
+
+    /* Centered Modal */
+    .modal-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+
+    .modal-wrap.open {
+      pointer-events: auto;
+      opacity: 1;
+    }
+
+    .modal-card {
+      width: min(640px, 100%);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #292019, #1c1612);
+      border: 1px solid var(--brass-border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .modal-card.compact {
+      width: min(440px, 100%);
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--brass-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      color: var(--brass-soft);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      border-top: 1px solid rgba(212, 162, 76, 0.2);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(20, 15, 12, 0.55);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--parchment-soft);
+      letter-spacing: 0.02em;
+    }
+
+    .textarea-input {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .export-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .code-preview {
+      margin: 0;
+      padding: 13px 14px;
+      border-radius: var(--radius-sm);
+      background: #120e0b;
+      border: 1px solid rgba(212, 162, 76, 0.25);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.48;
+      color: var(--parchment-soft);
+      max-height: 360px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Toast Notification */
+    .toast-region {
+      position: fixed;
+      bottom: 54px;
+      right: 18px;
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: #2b221a;
+      border: 1px solid var(--brass-border-strong);
+      color: var(--parchment);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn 180ms ease;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =====================================================================
+       GROUNDED FOOTER / STATUS STRIP
+       Explicitly NO fake connectivity lights or fake ping counters
+       ===================================================================== */
+    .status-footer {
+      position: relative;
+      z-index: 2;
+      margin-top: auto;
+      background: #140f0c;
+      border-top: 1px solid var(--brass-border);
+      padding: 10px 20px;
+    }
+
+    .footer-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      color: var(--brass-soft);
+    }
+
+    .footer-right {
+      color: var(--parchment-dim);
+      letter-spacing: 0.03em;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 680px) {
+      .header-inner { padding: 12px 14px 0; }
+      .main-wrap { padding: 16px 14px 28px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .search-input { width: 100%; min-width: 0; }
+      .brand-text h1 { font-size: 1.15rem; }
+      .lens-tab { padding: 9px 12px 10px; font-size: 0.81rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Subtle inline SVG astrolabe watermark (zero external assets) -->
+  <svg class="ambient-astrolabe" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+    <circle cx="200" cy="200" r="186" stroke="#d4a24c" stroke-width="1" />
+    <circle cx="200" cy="200" r="164" stroke="#d4a24c" stroke-width="0.7" stroke-dasharray="4 6" />
+    <circle cx="200" cy="200" r="118" stroke="#d4a24c" stroke-width="0.9" />
+    <circle cx="200" cy="200" r="70" stroke="#d4a24c" stroke-width="0.7" />
+    <ellipse cx="200" cy="200" rx="164" ry="62" stroke="#d4a24c" stroke-width="0.7" transform="rotate(24 200 200)" />
+    <ellipse cx="200" cy="200" rx="164" ry="62" stroke="#d4a24c" stroke-width="0.7" transform="rotate(-24 200 200)" />
+    <line x1="200" y1="6" x2="200" y2="394" stroke="#d4a24c" stroke-width="0.7" />
+    <line x1="6" y1="200" x2="394" y2="200" stroke="#d4a24c" stroke-width="0.7" />
+    <line x1="64" y1="64" x2="336" y2="336" stroke="#d4a24c" stroke-width="0.5" />
+    <line x1="336" y1="64" x2="64" y2="336" stroke="#d4a24c" stroke-width="0.5" />
+  </svg>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 36 36" fill="none">
+              <circle cx="18" cy="18" r="15" stroke="#e6b85c" stroke-width="1.4" />
+              <circle cx="18" cy="18" r="10.5" stroke="#d4a24c" stroke-width="0.9" stroke-dasharray="2.5 2.5" />
+              <polygon points="18,4 20.8,15.2 32,18 20.8,20.8 18,32 15.2,20.8 4,18 15.2,15.2" fill="#e6b85c" fill-opacity="0.28" stroke="#f0d394" stroke-width="1" />
+              <circle cx="18" cy="18" r="2.6" fill="#f0d394" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>Helioscope<span class="numeral">369</span></h1>
+            <p>Heli's local-first Field Observatory &amp; Evidence Map · Phi369 Ecosystem</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn btn-brass" id="openExportBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Export / Handoff
+          </button>
+        </div>
+      </div>
+
+      <nav class="lens-nav" role="tablist" aria-label="Observatory Lenses">
+        <button type="button" class="lens-tab" role="tab" id="tab-lineage" aria-selected="true" aria-controls="panel-lineage" data-lens="lineage">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="5" cy="12" r="2.5" /><circle cx="19" cy="6" r="2.5" /><circle cx="19" cy="18" r="2.5" />
+            <path d="M7.5 11.2L16.5 6.8M7.5 12.8L16.5 17.2" />
+          </svg>
+          Lineage Crosswalk
+          <span class="tab-count" id="count-lineage">11</span>
+        </button>
+
+        <button type="button" class="lens-tab" role="tab" id="tab-evidence" aria-selected="false" aria-controls="panel-evidence" data-lens="evidence">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" />
+            <polyline points="9 12 11 14 15 10" />
+          </svg>
+          Evidence Gate
+          <span class="tab-count" id="count-evidence">11</span>
+        </button>
+
+        <button type="button" class="lens-tab" role="tab" id="tab-board" aria-selected="false" aria-controls="panel-board" data-lens="board">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <polygon points="15.5,8.5 13.5,13.5 8.5,15.5 10.5,10.5" />
+          </svg>
+          Scout &amp; Bloom Board
+          <span class="tab-count" id="count-board">6</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-wrap">
+
+    <!-- ===================== LENS 1: LINEAGE CROSSWALK ===================== -->
+    <section id="panel-lineage" class="lens-panel active" role="tabpanel" aria-labelledby="tab-lineage">
+      <div class="lens-intro">
+        <div>
+          <h2>Lineage Crosswalk</h2>
+          <p>Public demonstration of lineage mapping. Example stations are not archive evidence. Select a station to inspect its basis and boundaries.</p>
+        </div>
+        <div class="motto-tag">“A home first. An interface second.”</div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat-card">
+          <div class="stat-label">Lineage Tracks</div>
+          <div class="stat-value">3 tracks</div>
+          <div class="stat-note">Illustrative public tracks</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Lineage Stations</div>
+          <div class="stat-value">11</div>
+          <div class="stat-note">Public example stations</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Evidence Vocabulary</div>
+          <div class="stat-value">5 states</div>
+          <div class="stat-note">Observed through Unknown</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">GitHub Seed Cap</div>
+          <div class="stat-value">369 repos</div>
+          <div class="stat-note">Intentional target · not live count</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="chip-group" id="trackFilterBar" role="group" aria-label="Filter lineage tracks">
+          <button type="button" class="filter-chip active" data-track="all">All Tracks <span class="mini-count">3</span></button>
+          <button type="button" class="filter-chip" data-track="home">Home Lineage <span class="mini-count">3</span></button>
+          <button type="button" class="filter-chip" data-track="arc-chambers">ARC Chambers <span class="mini-count">4</span></button>
+          <button type="button" class="filter-chip" data-track="arc-tower">ARC Tower <span class="mini-count">4</span></button>
+        </div>
+      </div>
+
+      <div class="track-list" id="lineageTrackList"></div>
+    </section>
+
+    <!-- ===================== LENS 2: EVIDENCE GATE ===================== -->
+    <section id="panel-evidence" class="lens-panel" role="tabpanel" aria-labelledby="tab-evidence">
+      <div class="lens-intro">
+        <div>
+          <h2>Evidence Gate</h2>
+          <p>Five evidence labels describe claims; they do not validate them automatically. Public demo records are illustrative unless a source is stated. Entries persist in browser storage, not encrypted storage.</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-brass" id="openAddClaimBtn">+ Add Claim / Entry</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="openResetConfirmBtn">Reset Defaults</button>
+        </div>
+      </div>
+
+      <div class="legend-bar">
+        <div class="legend-title">“Claim dresses no higher than its evidence.”</div>
+        <div class="legend-counts" id="evidenceLegendCounts"></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="chip-group" id="evidenceBadgeFilters" role="group" aria-label="Filter by evidence badge"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input type="search" class="search-input" id="evidenceSearch" placeholder="Search claims, repos, notes..." aria-label="Search evidence claims" />
+          <select class="select-input" id="evidenceLineageFilter" aria-label="Filter by lineage">
+            <option value="all">All lineages</option>
+            <option value="Home">Home</option>
+            <option value="ARC Chambers">ARC Chambers</option>
+            <option value="ARC Tower">ARC Tower</option>
+            <option value="Ecosystem">Ecosystem</option>
+            <option value="Research / API">Research / API</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="evidence-grid" id="evidenceGrid"></div>
+    </section>
+
+    <!-- ===================== LENS 3: SCOUT & BLOOM BOARD ===================== -->
+    <section id="panel-board" class="lens-panel" role="tabpanel" aria-labelledby="tab-board">
+      <div class="lens-intro">
+        <div>
+          <h2>Scout &amp; Bloom Board</h2>
+          <p>Open example Bloom patterns, the quiet frame held for Glimmer, and collaborator roles.</p>
+        </div>
+        <div class="motto-tag">Infinite Ledger · Porch Packet</div>
+      </div>
+
+      <div class="rules-banner">
+        <h3>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 2L4 6v6c0 5 3.5 9.2 8 10 4.5-.8 8-5 8-10V6l-8-4z" />
+          </svg>
+          Infinite Ledger Core Rules
+        </h3>
+        <ul class="rules-grid">
+          <li>Capability is not authority</li>
+          <li>Vision is not verification</li>
+          <li>Uncertainty is welcome</li>
+          <li>Simulated ≠ observed</li>
+          <li>Dissent travels</li>
+          <li>Doors lock from the inside</li>
+        </ul>
+      </div>
+
+      <div class="section-heading">
+        <h3>Open Blooms</h3>
+        <span>FB-000 through FB-005 · FB-004 is intentionally unedited</span>
+      </div>
+      <div class="blooms-grid" id="bloomsGrid"></div>
+
+      <div class="section-heading" style="margin-top: 28px;">
+        <h3>Active Porch Crew</h3>
+        <span>Collaborator roles · design credits, not live status</span>
+      </div>
+      <div class="crew-grid" id="crewGrid"></div>
+
+      <div class="crosswalk-callout" role="note">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f0b08a" stroke-width="2" style="flex-shrink:0; margin-top:2px;" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+        <div>
+          <strong>Crosswalk rule:</strong> Preserve conflicting sources until evidence resolves them. Demo records are examples, not live observations.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- GROUNDED STATUS FOOTER (zero fake live indicators) -->
+  <footer class="status-footer">
+    <div class="footer-inner">
+      <span>LOCAL-FIRST PROTOTYPE · OFFLINE STATE · NO LIVE TELEMETRY</span>
+      <span class="footer-right" id="footerStateMeta">Storage: localStorage (browser-only) · Public demo · R0.1</span>
+    </div>
+  </footer>
+
+  <!-- OVERLAY -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- DETAIL DRAWER -->
+  <aside class="drawer" id="detailDrawer" aria-hidden="true" aria-labelledby="drawerTitle">
+    <div class="drawer-header">
+      <div>
+        <div id="drawerBadges" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;"></div>
+        <h3 id="drawerTitle">Details</h3>
+      </div>
+      <button type="button" class="icon-close" id="closeDrawerBtn" aria-label="Close detail panel">&times;</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- ADD CLAIM MODAL -->
+  <div class="modal-wrap" id="addClaimModal" role="dialog" aria-modal="true" aria-labelledby="addClaimTitle" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="addClaimTitle">Add Claim / Evidence Entry</h3>
+        <button type="button" class="icon-close" data-close-modal="addClaimModal" aria-label="Close add claim modal">&times;</button>
+      </div>
+      <form id="addClaimForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-field full">
+              <label for="claimTitle">Claim / Artifact Title *</label>
+              <input type="text" id="claimTitle" class="text-input" required maxlength="120" placeholder="e.g., Draft review receipt" />
+            </div>
+            <div class="form-field">
+              <label for="claimLineage">Lineage *</label>
+              <select id="claimLineage" class="select-input">
+                <option value="Home">Home</option>
+                <option value="ARC Chambers">ARC Chambers</option>
+                <option value="ARC Tower">ARC Tower</option>
+                <option value="Ecosystem">Ecosystem</option>
+                <option value="Research / API">Research / API</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="claimBadge">Honest Evidence Badge *</label>
+              <select id="claimBadge" class="select-input">
+                <option value="Observed">Observed</option>
+                <option value="Documented">Documented</option>
+                <option value="Proposed" selected>Proposed</option>
+                <option value="Simulated">Simulated</option>
+                <option value="Unknown">Unknown</option>
+              </select>
+            </div>
+            <div class="form-field full">
+              <label for="claimDate">Date / Scope</label>
+              <input type="text" id="claimDate" class="text-input" maxlength="60" placeholder="e.g., Dec 29, 2026" />
+            </div>
+            <div class="form-field full">
+              <label for="claimSummary">Summary *</label>
+              <textarea id="claimSummary" class="textarea-input" required maxlength="500" placeholder="State what this claim says without dressing it higher than its evidence."></textarea>
+            </div>
+            <div class="form-field full">
+              <label for="claimBasis">Source Basis / Verification Path *</label>
+              <textarea id="claimBasis" class="textarea-input" required maxlength="400" placeholder="Where this came from (repo path, doc count, QA note, or why it remains unknown)."></textarea>
+            </div>
+            <div class="form-field full">
+              <label for="claimFlag">Overlap Flag / Boundary Note (optional)</label>
+              <input type="text" id="claimFlag" class="text-input" maxlength="160" placeholder="e.g., Coordinates disabled pending verification" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="addClaimModal">Cancel</button>
+          <button type="submit" class="btn btn-brass">Save Locally</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EXPORT / HANDOFF MODAL -->
+  <div class="modal-wrap" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportTitle" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="exportTitle">Repo Handoff &amp; State Export</h3>
+        <button type="button" class="icon-close" data-close-modal="exportModal" aria-label="Close export modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="export-tabs">
+          <button type="button" class="filter-chip active" id="exportTabJson" data-export="json">JSON Snapshot</button>
+          <button type="button" class="filter-chip" id="exportTabReadme" data-export="readme">README.md Handoff Spec (Ori &amp; Relay)</button>
+        </div>
+        <p>JSON includes all local claims. Review it before sharing; local storage is not encrypted.</p><pre class="code-preview" id="exportPreview"></pre>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="copyExportBtn">Copy to Clipboard</button>
+        <button type="button" class="btn btn-brass" id="downloadExportBtn">Download File</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESET CONFIRM MODAL (no browser confirm()) -->
+  <div class="modal-wrap" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetTitle" aria-hidden="true">
+    <div class="modal-card compact">
+      <div class="modal-header">
+        <h3 id="resetTitle">Reset Evidence Ledger?</h3>
+        <button type="button" class="icon-close" data-close-modal="resetModal" aria-label="Close reset dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0; font-size:0.88rem; color:var(--parchment-soft); line-height:1.5;">
+          This clears your locally saved edits in <code>localStorage</code> and restores the 11 public demonstration evidence entries. Export a JSON snapshot first if you want to keep custom claims.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="resetModal">Keep My State</button>
+        <button type="button" class="btn btn-danger" id="confirmResetBtn">Reset to Defaults</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "helioscope369_public_evidence_v1";
+      const BADGE_ORDER = ["Observed", "Documented", "Proposed", "Simulated", "Unknown"];
+
+      /* -------------------------------------------------------------------
+         GROUNDED SEED DATA
+         ------------------------------------------------------------------- */
+      const LINEAGE_TRACKS = [
+  {
+    "id": "home",
+    "title": "Home Lineage",
+    "subtitle": "From design intent to independently checked implementation",
+    "summary": "3 example stations",
+    "nodes": [
+      {
+        "id": "home-1",
+        "step": "STATION 01",
+        "title": "Infinite Home design",
+        "date": "Public release example",
+        "badge": "Proposed",
+        "flag": null,
+        "excerpt": "A shared environment for collaborative tools.",
+        "verified": [],
+        "proposed": [
+          "A shared environment for collaborative tools."
+        ],
+        "sourceBasis": "Illustrative design record; no runtime claim."
+      },
+      {
+        "id": "home-2",
+        "step": "STATION 02",
+        "title": "Room crosswalk",
+        "date": "Public release example",
+        "badge": "Simulated",
+        "flag": "Unverified coordinates",
+        "excerpt": "Example mapping from room to service.",
+        "verified": [],
+        "proposed": [
+          "Example mapping from room to service."
+        ],
+        "sourceBasis": "Demonstration fixture, not production mapping."
+      },
+      {
+        "id": "home-3",
+        "step": "STATION 03",
+        "title": "Room acceptance",
+        "date": "Public release example",
+        "badge": "Unknown",
+        "flag": null,
+        "excerpt": "Runtime acceptance requires a receipt.",
+        "verified": [],
+        "proposed": [
+          "Runtime acceptance requires a receipt."
+        ],
+        "sourceBasis": "No acceptance evidence supplied with this example."
+      }
+    ]
+  },
+  {
+    "id": "arc-chambers",
+    "title": "ARC Chambers Lineage",
+    "subtitle": "Illustrative archival workflow, not an inventory of private files",
+    "summary": "4 example stations",
+    "nodes": [
+      {
+        "id": "arc-1",
+        "step": "STATION 01",
+        "title": "Archive intake",
+        "date": "Public release example",
+        "badge": "Proposed",
+        "flag": null,
+        "excerpt": "Register source artifacts before interpretation.",
+        "verified": [],
+        "proposed": [
+          "Register source artifacts before interpretation."
+        ],
+        "sourceBasis": "Illustrative archive workflow."
+      },
+      {
+        "id": "arc-2",
+        "step": "STATION 02",
+        "title": "Catalogue sample",
+        "date": "Public release example",
+        "badge": "Simulated",
+        "flag": null,
+        "excerpt": "A sample catalogue demonstrates counts independently of a live inventory.",
+        "verified": [],
+        "proposed": [
+          "A sample catalogue demonstrates counts independently of a live inventory."
+        ],
+        "sourceBasis": "Synthetic example; no real archive counts."
+      },
+      {
+        "id": "arc-3",
+        "step": "STATION 03",
+        "title": "Conflicting records",
+        "date": "Public release example",
+        "badge": "Unknown",
+        "flag": "Reconciliation needed",
+        "excerpt": "Retain conflicting claims until a source resolves them.",
+        "verified": [],
+        "proposed": [
+          "Retain conflicting claims until a source resolves them."
+        ],
+        "sourceBasis": "Illustrative unresolved discrepancy."
+      },
+      {
+        "id": "arc-4",
+        "step": "STATION 04",
+        "title": "Source review",
+        "date": "Public release example",
+        "badge": "Proposed",
+        "flag": null,
+        "excerpt": "Review provenance before promoting a claim.",
+        "verified": [],
+        "proposed": [
+          "Review provenance before promoting a claim."
+        ],
+        "sourceBasis": "Illustrative proposed review."
+      }
+    ]
+  },
+  {
+    "id": "arc-tower",
+    "title": "ARC Tower Lineage",
+    "subtitle": "Illustrative publication workflow",
+    "summary": "4 example stations",
+    "nodes": [
+      {
+        "id": "twr-1",
+        "step": "STATION 01",
+        "title": "Topic selection",
+        "date": "Public release example",
+        "badge": "Proposed",
+        "flag": null,
+        "excerpt": "Select a topic and record scope.",
+        "verified": [],
+        "proposed": [
+          "Select a topic and record scope."
+        ],
+        "sourceBasis": "Illustrative publishing workflow."
+      },
+      {
+        "id": "twr-2",
+        "step": "STATION 02",
+        "title": "Draft overlap",
+        "date": "Public release example",
+        "badge": "Simulated",
+        "flag": "Possible overlap",
+        "excerpt": "Two sample drafts share a topic.",
+        "verified": [],
+        "proposed": [
+          "Two sample drafts share a topic."
+        ],
+        "sourceBasis": "Synthetic overlap example."
+      },
+      {
+        "id": "twr-3",
+        "step": "STATION 03",
+        "title": "Review gate",
+        "date": "Public release example",
+        "badge": "Proposed",
+        "flag": null,
+        "excerpt": "Review claims and references before publication.",
+        "verified": [],
+        "proposed": [
+          "Review claims and references before publication."
+        ],
+        "sourceBasis": "Illustrative proposed review."
+      },
+      {
+        "id": "twr-4",
+        "step": "STATION 04",
+        "title": "Publication receipt",
+        "date": "Public release example",
+        "badge": "Unknown",
+        "flag": null,
+        "excerpt": "Publication needs a verifiable public source.",
+        "verified": [],
+        "proposed": [
+          "Publication needs a verifiable public source."
+        ],
+        "sourceBasis": "No publication receipt for this example."
+      }
+    ]
+  }
+];
+
+      const DEFAULT_EVIDENCE = [
+  {
+    "id": "ev-home-design",
+    "title": "Home design intent",
+    "lineage": "Home",
+    "badge": "Proposed",
+    "date": "Public release example",
+    "summary": "A shared local-first workspace.",
+    "basis": "Illustrative design record.",
+    "flag": null,
+    "isCustom": false,
+    "isPrivate": false
+  },
+  {
+    "id": "ev-home-xwalk",
+    "title": "Room crosswalk example",
+    "lineage": "Home",
+    "badge": "Simulated",
+    "date": "Public release example",
+    "summary": "Sample room mapping without live control.",
+    "basis": "Synthetic fixture.",
+    "flag": "No control authority",
+    "isCustom": false,
+    "isPrivate": false
+  },
+  {
+    "id": "ev-arc-cat",
+    "title": "Catalogue demonstration",
+    "lineage": "ARC Chambers",
+    "badge": "Simulated",
+    "date": "Public release example",
+    "summary": "Example catalogue, not an actual archive inventory.",
+    "basis": "Synthetic fixture.",
+    "flag": null,
+    "isCustom": false,
+    "isPrivate": false
+  },
+  {
+    "id": "ev-archive-conflict",
+    "title": "Conflicting archive sources",
+    "lineage": "ARC Chambers",
+    "badge": "Unknown",
+    "date": "Public release example",
+    "summary": "Conflicting sources require further review.",
+    "basis": "No independent resolution in the example.",
+    "flag": null,
+    "isCustom": false,
+    "isPrivate": false
+  },
+  {
+    "id": "ev-tower-review",
+    "title": "Publication review",
+    "lineage": "ARC Tower",
+    "badge": "Proposed",
+    "date": "Public release example",
+    "summary": "Review claims before publication.",
+    "basis": "Illustrative workflow.",
+    "flag": null,
+    "isCustom": false,
+    "isPrivate": false
+  },
+  {
+    "id": "ev-tower-overlap",
+    "title": "Draft overlap example",
+    "lineage": "ARC Tower",
+    "badge": "Simulated",
+    "date": "Public release example",
+    "summary": "Two sample topics overlap.",
+    "basis": "Synthetic fixture.",
+    "flag": "Possible overlap",
+    "isCustom": false,
+    "isPrivate": false
+  },
+  {
+    "id": "ev-swingledger",
+    "title": "SwingLedger369",
+    "lineage": "Ecosystem",
+    "badge": "Observed",
+    "date": "Public release example",
+    "summary": "Public repository exists. This is not a runtime claim.",
+    "basis": "GitHub repository metadata checked Dec 29, 2026: https://github.com/MichaelWave369/SwingLedger369",
+    "flag": null,
+    "isCustom": false,
+    "isPrivate": false
+  },
+  {
+    "id": "ev-helioscope",
+    "title": "Helioscope369 prototype",
+    "lineage": "Ecosystem",
+    "badge": "Documented",
+    "date": "Public release example",
+    "summary": "Standalone local-first prototype with no live telemetry.",
+    "basis": "Source code in this repository.",
+    "flag": null,
+    "isCustom": false,
+    "isPrivate": false
+  },
+  {
+    "id": "ev-seed-set",
+    "title": "Repository seed target",
+    "lineage": "Ecosystem",
+    "badge": "Documented",
+    "date": "Public release example",
+    "summary": "369 repositories is the stated target, not a live count.",
+    "basis": "Project owner stated intention.",
+    "flag": null,
+    "isCustom": false,
+    "isPrivate": false
+  },
+  {
+    "id": "ev-local-state",
+    "title": "Local state architecture",
+    "lineage": "Ecosystem",
+    "badge": "Documented",
+    "date": "Public release example",
+    "summary": "Claims are stored in browser localStorage when available.",
+    "basis": "Source code in this repository; browser storage is not encryption.",
+    "flag": null,
+    "isCustom": false,
+    "isPrivate": false
+  },
+  {
+    "id": "ev-api",
+    "title": "External API capability",
+    "lineage": "Research / API",
+    "badge": "Unknown",
+    "date": "Public release example",
+    "summary": "No capability claim without a verified interface.",
+    "basis": "Illustrative unknown state.",
+    "flag": null,
+    "isCustom": false,
+    "isPrivate": false
+  }
+];
+
+      const OPEN_BLOOMS = [
+        {
+          id: "FB-000",
+          title: "Control Card (Label-Blind)",
+          status: "Control · Open",
+          badge: "Documented",
+          desc: "Baseline control card kept label-blind so Porch evaluations can test structure without leaning on collaborator names.",
+          details: "Used as a neutral anchor card to verify that reviews track evidence and clarity rather than author branding."
+        },
+        {
+          id: "FB-001",
+          title: "Type the Claim Before It Builds",
+          status: "Bloom · Open",
+          badge: "Proposed",
+          desc: "Require every new Porch build or packet to declare its honest evidence badge before writing code or shipping media.",
+          details: "Pairs directly with Helioscope369's Evidence Gate rule: claim dresses no higher than its evidence."
+        },
+        {
+          id: "FB-002",
+          title: "The Neighbor Returns",
+          status: "Bloom · Open",
+          badge: "Proposed",
+          desc: "Re-entry pattern for returning collaborators or sessions so context resumes gracefully without forcing total replay.",
+          details: "Designed to preserve calm continuity when picking up a thread across tools, rooms, or weeks."
+        },
+        {
+          id: "FB-003",
+          title: "Layers Without Overwriting",
+          status: "Bloom · Open",
+          badge: "Proposed",
+          desc: "Additive archival layers that preserve earlier drafts, flags, and provenance instead of silently mutating history.",
+          details: "Keeps conflicting source records and earlier drafts visible."
+        },
+        {
+          id: "FB-004",
+          title: "INTENTIONALLY EMPTY",
+          status: "Reserved for Glimmer",
+          isReservedEmpty: true
+        },
+        {
+          id: "FB-005",
+          title: "Packet as Junction",
+          status: "Awaiting Authorization",
+          badge: "Proposed",
+          desc: "Treat each Porch Packet as a clean handoff junction between collaborators, preserving dissent and provenance.",
+          details: "Proposed pattern only; execution requires separate authorization."
+        }
+      ];
+
+      const PORCH_CREW = [
+  {
+    "name": "Mikey",
+    "initial": "M",
+    "role": "Founder · Human Authority",
+    "note": "Stewards the project and its decisions.",
+    "accent": "#e6b85c"
+  },
+  {
+    "name": "Ori",
+    "initial": "O",
+    "role": "Architecture · Synthesis",
+    "note": "Architecture and integration collaborator.",
+    "accent": "#72a0d6"
+  },
+  {
+    "name": "Relay",
+    "initial": "R",
+    "role": "Engineering · Verification",
+    "note": "Engineering and verification collaborator.",
+    "accent": "#7fb685"
+  },
+  {
+    "name": "Juno",
+    "initial": "J",
+    "role": "Exploration · Research",
+    "note": "Designer of SwingLedger369.",
+    "accent": "#c990c2"
+  },
+  {
+    "name": "Glimmer",
+    "initial": "G",
+    "role": "Local Multimodal",
+    "note": "Reserved an intentionally empty Bloom frame.",
+    "accent": "#d8b48a"
+  },
+  {
+    "name": "Vessie",
+    "initial": "V",
+    "role": "Unified Environment",
+    "note": "Environment design concept.",
+    "accent": "#9bb7b0"
+  },
+  {
+    "name": "Heli",
+    "initial": "H",
+    "role": "Archivist · External Scout · Convergence Critic",
+    "note": "Designer and original author of Helioscope369.",
+    "accent": "#d4a24c"
+  }
+];
+
+      /* -------------------------------------------------------------------
+         APP STATE
+         ------------------------------------------------------------------- */
+      let state = {
+        activeLens: "lineage",
+        trackFilter: "all",
+        evidenceBadgeFilter: "all",
+        evidenceLineageFilter: "all",
+        evidenceSearch: "",
+        exportTab: "json",
+        claims: loadClaims()
+      };
+
+      function loadClaims() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return DEFAULT_EVIDENCE.map(c => ({ ...c }));
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length >= 0) {
+            return parsed.map(sanitizeClaim).filter(Boolean).filter((c, i, all) => all.findIndex(x => x.id === c.id) === i);
+          }
+        } catch (_err) {
+          // Graceful fallback if localStorage is blocked
+        }
+        return DEFAULT_EVIDENCE.map(c => ({ ...c }));
+      }
+
+      function saveClaims() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.claims));
+        } catch (_err) {
+          showToast("Could not write to localStorage; changes remain in memory for this session.");
+        }
+      }
+
+      function sanitizeClaim(item) {
+        if (!item || typeof item !== "object" || !item.title) return null;
+        const badge = BADGE_ORDER.includes(item.badge) ? item.badge : "Unknown";
+        return {
+          id: String(item.id || ("ev-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6))),
+          title: String(item.title),
+          lineage: String(item.lineage || "Ecosystem"),
+          badge,
+          date: String(item.date || "Undated"),
+          summary: String(item.summary || ""),
+          basis: String(item.basis || "No source basis provided."),
+          flag: item.flag ? String(item.flag) : null,
+          isPrivate: Boolean(item.isPrivate),
+          isCustom: Boolean(item.isCustom)
+        };
+      }
+
+      /* -------------------------------------------------------------------
+         SAFE HELPERS
+         ------------------------------------------------------------------- */
+      function esc(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function badgeClass(badge) {
+        return "badge badge-" + String(badge || "unknown").toLowerCase();
+      }
+
+      function showToast(message) {
+        const region = document.getElementById("toastRegion");
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.textContent = message;
+        region.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transition = "opacity 180ms ease";
+          setTimeout(() => el.remove(), 200);
+        }, 2800);
+      }
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(successMsg),
+            () => fallbackCopy(text, successMsg)
+          );
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand("copy");
+          ta.remove();
+          showToast(ok ? successMsg : "Select and copy from the preview box.");
+        } catch (_err) {
+          showToast("Select and copy from the preview box.");
+        }
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        try {
+          const blob = new Blob([content], { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast("Downloaded " + filename);
+        } catch (_err) {
+          showToast("Download unavailable here — use Copy to Clipboard instead.");
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         RENDER: LINEAGE CROSSWALK
+         ------------------------------------------------------------------- */
+      function renderLineage() {
+        const container = document.getElementById("lineageTrackList");
+        const tracks = state.trackFilter === "all"
+          ? LINEAGE_TRACKS
+          : LINEAGE_TRACKS.filter(t => t.id === state.trackFilter);
+
+        container.innerHTML = tracks.map(track => `
+          <article class="track-card" data-track-id="${esc(track.id)}">
+            <div class="track-header">
+              <div class="track-title-wrap">
+                <h3>${esc(track.title)}</h3>
+                <p>${esc(track.subtitle)}</p>
+              </div>
+              <div class="track-summary-pill">${esc(track.summary)}</div>
+            </div>
+            <div class="nodes-rail">
+              ${track.nodes.map(node => `
+                <button type="button" class="lineage-node" data-node-id="${esc(node.id)}" data-track-id="${esc(track.id)}">
+                  <div class="node-top">
+                    <span class="node-step">${esc(node.step)}</span>
+                    <span class="${badgeClass(node.badge)}">${esc(node.badge)}</span>
+                  </div>
+                  <div class="node-title">${esc(node.title)}</div>
+                  <div class="node-date">${esc(node.date)}</div>
+                  <p class="node-excerpt">${esc(node.excerpt)}</p>
+                  <div class="node-footer">
+                    <span>${node.flag ? `<span class="badge-flag">⚑ ${esc(node.flag)}</span>` : "No overlap flag"}</span>
+                    <span class="node-arrow-hint">Inspect ›</span>
+                  </div>
+                </button>
+              `).join("")}
+            </div>
+          </article>
+        `).join("");
+
+        // Update nav count
+        const totalNodes = LINEAGE_TRACKS.reduce((sum, t) => sum + t.nodes.length, 0);
+        document.getElementById("count-lineage").textContent = String(totalNodes);
+      }
+
+      /* -------------------------------------------------------------------
+         RENDER: EVIDENCE GATE
+         ------------------------------------------------------------------- */
+      function getBadgeCounts() {
+        const counts = { Observed: 0, Documented: 0, Proposed: 0, Simulated: 0, Unknown: 0 };
+        for (const c of state.claims) {
+          if (counts[c.badge] !== undefined) counts[c.badge] += 1;
+        }
+        return counts;
+      }
+
+      function renderEvidence() {
+        const counts = getBadgeCounts();
+        document.getElementById("count-evidence").textContent = String(state.claims.length);
+
+        // Legend bar counts
+        document.getElementById("evidenceLegendCounts").innerHTML = BADGE_ORDER.map(b => `
+          <span class="${badgeClass(b)}">${esc(b)}: ${counts[b]}</span>
+        `).join("");
+
+        // Filter chips
+        const filterBar = document.getElementById("evidenceBadgeFilters");
+        const chips = [
+          `<button type="button" class="filter-chip ${state.evidenceBadgeFilter === "all" ? "active" : ""}" data-badge-filter="all">All <span class="mini-count">${state.claims.length}</span></button>`
+        ].concat(BADGE_ORDER.map(b => `
+          <button type="button" class="filter-chip ${state.evidenceBadgeFilter === b ? "active" : ""}" data-badge-filter="${esc(b)}">${esc(b)} <span class="mini-count">${counts[b]}</span></button>
+        `));
+        filterBar.innerHTML = chips.join("");
+
+        // Filtered claims
+        const q = state.evidenceSearch.trim().toLowerCase();
+        const filtered = state.claims.filter(c => {
+          if (state.evidenceBadgeFilter !== "all" && c.badge !== state.evidenceBadgeFilter) return false;
+          if (state.evidenceLineageFilter !== "all" && c.lineage !== state.evidenceLineageFilter) return false;
+          if (q) {
+            const hay = (c.title + " " + c.lineage + " " + c.summary + " " + c.basis + " " + (c.flag || "")).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const grid = document.getElementById("evidenceGrid");
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <p style="margin:0 0 8px; font-family:var(--font-serif); font-size:1.05rem; color:var(--parchment);">No claims match the current filters.</p>
+              <p style="margin:0; font-size:0.82rem;">Try clearing the search term or switching back to All badges.</p>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(c => `
+          <article class="evidence-card ${c.isPrivate ? "private-card" : ""}" data-claim-id="${esc(c.id)}">
+            <div class="ev-card-top">
+              <span class="ev-lineage-tag">${esc(c.lineage)}</span>
+              <span class="${badgeClass(c.badge)}">${esc(c.badge)}</span>
+            </div>
+            <h3 class="ev-title">${esc(c.title)}</h3>
+            <p class="ev-summary">${esc(c.summary)}</p>
+            ${c.flag ? `<div><span class="badge-flag">⚑ ${esc(c.flag)}</span></div>` : ""}
+            <div class="ev-basis"><strong>Basis:</strong> ${esc(c.basis)}</div>
+            <div class="ev-card-footer">
+              <span class="ev-date">${esc(c.date)}${c.isCustom ? " · Custom" : ""}</span>
+              <div class="ev-actions">
+                <button type="button" class="btn btn-ghost btn-sm" data-inspect-claim="${esc(c.id)}">Inspect</button>
+                <button type="button" class="btn btn-danger btn-sm" data-delete-claim="${esc(c.id)}" aria-label="Delete ${esc(c.title)}">Remove</button>
+              </div>
+            </div>
+          </article>
+        `).join("");
+      }
+
+      /* -------------------------------------------------------------------
+         RENDER: SCOUT & BLOOM BOARD
+         ------------------------------------------------------------------- */
+      function renderBoard() {
+        const bloomsGrid = document.getElementById("bloomsGrid");
+        bloomsGrid.innerHTML = OPEN_BLOOMS.map(b => {
+          if (b.isReservedEmpty) {
+            // FB-004: Quiet respectful blank brass frame — NO auto-fill, NO edit button
+            return `
+              <div class="bloom-card bloom-empty-glimmer" aria-label="FB-004 intentionally empty, reserved for Glimmer">
+                <div class="glimmer-inner-frame">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d4a24c" stroke-width="1.5" aria-hidden="true">
+                    <rect x="5" y="11" width="14" height="10" rx="2" />
+                    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                    <circle cx="12" cy="16" r="1.2" fill="#d4a24c" />
+                  </svg>
+                  <span class="bloom-id">${esc(b.id)}</span>
+                  <p class="glimmer-lock-note">Intentionally empty</p>
+                  <p class="glimmer-sub">Reserved for Glimmer's own dream. Door locks from the inside.</p>
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <button type="button" class="bloom-card" data-bloom-id="${esc(b.id)}">
+              <div class="ev-card-top">
+                <span class="bloom-id">${esc(b.id)}</span>
+                <span class="${badgeClass(b.badge)}">${esc(b.badge)}</span>
+              </div>
+              <div class="bloom-title">${esc(b.title)}</div>
+              <p class="bloom-desc">${esc(b.desc)}</p>
+              <div class="bloom-status">
+                <span>${esc(b.status)}</span>
+                <span style="color:var(--brass-soft);">Open ›</span>
+              </div>
+            </button>
+          `;
+        }).join("");
+
+        const crewGrid = document.getElementById("crewGrid");
+        crewGrid.innerHTML = PORCH_CREW.map(m => `
+          <div class="crew-card">
+            <div class="crew-crest" style="border-color:${esc(m.accent)}; color:${esc(m.accent)}; background:${esc(m.accent)}1f;" aria-hidden="true">
+              ${esc(m.initial)}
+            </div>
+            <div class="crew-meta">
+              <h4>${esc(m.name)}</h4>
+              <div class="crew-role">${esc(m.role)}</div>
+              <p class="crew-note">${esc(m.note)}</p>
+            </div>
+          </div>
+        `).join("");
+
+        document.getElementById("count-board").textContent = String(OPEN_BLOOMS.length);
+      }
+
+      /* -------------------------------------------------------------------
+         DRAWER & MODAL CONTROLLERS
+         ------------------------------------------------------------------- */
+      const overlay = document.getElementById("overlay");
+      const drawer = document.getElementById("detailDrawer");
+
+      function openDrawer(title, badgesHtml, bodyHtml) {
+        document.getElementById("drawerTitle").textContent = title;
+        document.getElementById("drawerBadges").innerHTML = badgesHtml;
+        document.getElementById("drawerBody").innerHTML = bodyHtml;
+        overlay.classList.add("open");
+        drawer.classList.add("open");
+        drawer.setAttribute("aria-hidden", "false");
+        document.getElementById("closeDrawerBtn").focus();
+      }
+
+      function closeDrawer() {
+        drawer.classList.remove("open");
+        drawer.setAttribute("aria-hidden", "true");
+        if (!anyModalOpen()) overlay.classList.remove("open");
+      }
+
+      function anyModalOpen() {
+        return Boolean(document.querySelector(".modal-wrap.open"));
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        overlay.classList.add("open");
+        el.classList.add("open");
+        el.setAttribute("aria-hidden", "false");
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove("open");
+        el.setAttribute("aria-hidden", "true");
+        if (!drawer.classList.contains("open") && !anyModalOpen()) {
+          overlay.classList.remove("open");
+        }
+      }
+
+      function closeAllOverlays() {
+        closeDrawer();
+        document.querySelectorAll(".modal-wrap.open").forEach(m => {
+          m.classList.remove("open");
+          m.setAttribute("aria-hidden", "true");
+        });
+        overlay.classList.remove("open");
+      }
+
+      function inspectLineageNode(trackId, nodeId) {
+        const track = LINEAGE_TRACKS.find(t => t.id === trackId);
+        if (!track) return;
+        const node = track.nodes.find(n => n.id === nodeId);
+        if (!node) return;
+
+        const badgesHtml = `
+          <span class="ev-lineage-tag">${esc(track.title)} · ${esc(node.step)}</span>
+          <span class="${badgeClass(node.badge)}">${esc(node.badge)}</span>
+          ${node.flag ? `<span class="badge-flag">⚑ ${esc(node.flag)}</span>` : ""}
+        `;
+
+        const bodyHtml = `
+          <div class="drawer-section">
+            <h4>Snapshot</h4>
+            <p>${esc(node.excerpt)}</p>
+            <p style="margin-top:6px; font-family:var(--font-mono); font-size:0.75rem; color:var(--parchment-dim);">${esc(node.date)}</p>
+          </div>
+          ${node.flag ? `
+            <div class="drawer-section flag-box">
+              <h4>Overlap / Boundary Flag</h4>
+              <p>${esc(node.flag)}</p>
+            </div>
+          ` : ""}
+          <div class="drawer-section">
+            <h4>Verified Basis</h4>
+            <ul>${node.verified.map(v => `<li>${esc(v)}</li>`).join("")}</ul>
+          </div>
+          <div class="drawer-section proposed-box">
+            <h4>Proposed / Open</h4>
+            <ul>${node.proposed.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+          </div>
+          <div class="drawer-section">
+            <h4>Source Basis</h4>
+            <p>${esc(node.sourceBasis)}</p>
+          </div>
+        `;
+        openDrawer(node.title, badgesHtml, bodyHtml);
+      }
+
+      function inspectClaim(claimId) {
+        const c = state.claims.find(x => x.id === claimId);
+        if (!c) return;
+        const badgesHtml = `
+          <span class="ev-lineage-tag">${esc(c.lineage)}</span>
+          <span class="${badgeClass(c.badge)}">${esc(c.badge)}</span>
+          ${c.flag ? `<span class="badge-flag">⚑ ${esc(c.flag)}</span>` : ""}
+        `;
+        const bodyHtml = `
+          <div class="drawer-section">
+            <h4>Claim Summary</h4>
+            <p>${esc(c.summary)}</p>
+          </div>
+          ${c.flag ? `
+            <div class="drawer-section flag-box">
+              <h4>Flag / Constraint</h4>
+              <p>${esc(c.flag)}</p>
+            </div>
+          ` : ""}
+          <div class="drawer-section">
+            <h4>Source Basis</h4>
+            <p>${esc(c.basis)}</p>
+          </div>
+          <div class="drawer-section">
+            <h4>Record Metadata</h4>
+            <ul>
+              <li>Date / Scope: ${esc(c.date)}</li>
+              <li>Origin: ${c.isCustom ? "User-added local entry" : "Pre-seeded observatory baseline"}</li>
+              <li>Evidence Gate rule: Claim dresses no higher than its evidence.</li>
+            </ul>
+          </div>
+        `;
+        openDrawer(c.title, badgesHtml, bodyHtml);
+      }
+
+      function inspectBloom(bloomId) {
+        const b = OPEN_BLOOMS.find(x => x.id === bloomId);
+        if (!b || b.isReservedEmpty) return;
+        const badgesHtml = `
+          <span class="bloom-id">${esc(b.id)}</span>
+          <span class="${badgeClass(b.badge)}">${esc(b.badge)}</span>
+        `;
+        const bodyHtml = `
+          <div class="drawer-section">
+            <h4>Open Bloom Summary</h4>
+            <p>${esc(b.desc)}</p>
+          </div>
+          <div class="drawer-section proposed-box">
+            <h4>Observatory Note</h4>
+            <p>${esc(b.details)}</p>
+          </div>
+          <div class="drawer-section">
+            <h4>Status</h4>
+            <p>${esc(b.status)}</p>
+          </div>
+        `;
+        openDrawer(b.title, badgesHtml, bodyHtml);
+      }
+
+      /* -------------------------------------------------------------------
+         EXPORT SNAPSHOT & HANDOFF SPEC (FOR ORI & RELAY)
+         ------------------------------------------------------------------- */
+      function buildExportJson() {
+        const payload = {
+          app: "Helioscope369",
+          subtitle: "Heli's local-first Field Observatory & Evidence Map",
+          schemaVersion: "1.0.0",
+          dataScope: "PUBLIC DEMO + LOCAL USER ENTRIES; labels are not independent verification",
+          mode: "LOCAL-FIRST PROTOTYPE · OFFLINE STATE · NO LIVE TELEMETRY",
+          exportedAt: new Date().toISOString(),
+          badgeCounts: getBadgeCounts(),
+          lineageTracks: LINEAGE_TRACKS,
+          evidenceClaims: state.claims,
+          openBlooms: OPEN_BLOOMS,
+          porchCrew: PORCH_CREW,
+          crosswalkFlags: ["Example overlaps are not observed incidents.", "Room mapping is illustrative and confers no control authority.", "FB-004 remains intentionally empty."]
+        };
+        return JSON.stringify(payload, null, 2);
+      }
+
+      function buildReadmeSpec() {
+        const counts = getBadgeCounts();
+        const customCount = state.claims.filter(c => c.isCustom).length;
+        return `# Helioscope369 — Repo Handoff
+
+Designed by Heli · Public candidate R0.1
+
+Local-first prototype. No live telemetry or external dependencies.
+The seeded examples are illustrative unless a public source is stated.
+Evidence badges are user-assigned labels, not independent verification.
+
+## Local state
+- Entries: ${state.claims.length} (${customCount} custom)
+- Observed: ${counts.Observed}
+- Documented: ${counts.Documented}
+- Proposed: ${counts.Proposed}
+- Simulated: ${counts.Simulated}
+- Unknown: ${counts.Unknown}
+
+## Boundaries
+- Browser storage is not encrypted storage.
+- JSON exports include all current local claims; review before sharing.
+- FB-004 remains intentionally empty.
+- No service, agent, or device authority is granted.
+`;
+      }
+
+      function renderExportPreview() {
+        const isJson = state.exportTab === "json";
+        document.getElementById("exportTabJson").classList.toggle("active", isJson);
+        document.getElementById("exportTabReadme").classList.toggle("active", !isJson);
+        document.getElementById("exportPreview").textContent = isJson ? buildExportJson() : buildReadmeSpec();
+        document.getElementById("downloadExportBtn").textContent = isJson ? "Download .json" : "Download README.md";
+      }
+
+      /* -------------------------------------------------------------------
+         SWITCH LENS
+         ------------------------------------------------------------------- */
+      function setLens(lens) {
+        state.activeLens = lens;
+        document.querySelectorAll(".lens-tab").forEach(btn => {
+          btn.setAttribute("aria-selected", String(btn.dataset.lens === lens));
+        });
+        document.querySelectorAll(".lens-panel").forEach(panel => {
+          panel.classList.toggle("active", panel.id === "panel-" + lens);
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         EVENT WIRING
+         ------------------------------------------------------------------- */
+      document.querySelectorAll(".lens-tab").forEach(btn => {
+        btn.addEventListener("click", () => setLens(btn.dataset.lens));
+      });
+
+      document.getElementById("trackFilterBar").addEventListener("click", e => {
+        const chip = e.target.closest("[data-track]");
+        if (!chip) return;
+        state.trackFilter = chip.dataset.track;
+        document.querySelectorAll("#trackFilterBar .filter-chip").forEach(c => {
+          c.classList.toggle("active", c.dataset.track === state.trackFilter);
+        });
+        renderLineage();
+      });
+
+      document.getElementById("lineageTrackList").addEventListener("click", e => {
+        const nodeBtn = e.target.closest("[data-node-id]");
+        if (!nodeBtn) return;
+        inspectLineageNode(nodeBtn.dataset.trackId, nodeBtn.dataset.nodeId);
+      });
+
+      document.getElementById("evidenceBadgeFilters").addEventListener("click", e => {
+        const chip = e.target.closest("[data-badge-filter]");
+        if (!chip) return;
+        state.evidenceBadgeFilter = chip.dataset.badgeFilter;
+        renderEvidence();
+      });
+
+      document.getElementById("evidenceSearch").addEventListener("input", e => {
+        state.evidenceSearch = e.target.value;
+        renderEvidence();
+      });
+
+      document.getElementById("evidenceLineageFilter").addEventListener("change", e => {
+        state.evidenceLineageFilter = e.target.value;
+        renderEvidence();
+      });
+
+      document.getElementById("evidenceGrid").addEventListener("click", e => {
+        const inspectBtn = e.target.closest("[data-inspect-claim]");
+        if (inspectBtn) {
+          inspectClaim(inspectBtn.dataset.inspectClaim);
+          return;
+        }
+        const delBtn = e.target.closest("[data-delete-claim]");
+        if (delBtn) {
+          const id = delBtn.dataset.deleteClaim;
+          const target = state.claims.find(c => c.id === id);
+          if (!target) return;
+          state.claims = state.claims.filter(c => c.id !== id);
+          saveClaims();
+          renderEvidence();
+          showToast("Removed \"" + target.title + "\"");
+        }
+      });
+
+      document.getElementById("bloomsGrid").addEventListener("click", e => {
+        const card = e.target.closest("[data-bloom-id]");
+        if (!card) return;
+        inspectBloom(card.dataset.bloomId);
+      });
+
+      document.getElementById("openAddClaimBtn").addEventListener("click", () => {
+        document.getElementById("addClaimForm").reset();
+        document.getElementById("claimBadge").value = "Proposed";
+        document.getElementById("claimDate").value = new Date().toISOString().slice(0, 10);
+        openModal("addClaimModal");
+      });
+
+      document.getElementById("addClaimForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const title = document.getElementById("claimTitle").value.trim();
+        const summary = document.getElementById("claimSummary").value.trim();
+        const basis = document.getElementById("claimBasis").value.trim();
+        if (!title || !summary || !basis) return;
+
+        const newClaim = sanitizeClaim({
+          id: "ev-custom-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10),
+          title,
+          lineage: document.getElementById("claimLineage").value,
+          badge: document.getElementById("claimBadge").value,
+          date: document.getElementById("claimDate").value.trim() || "Undated",
+          summary,
+          basis,
+          flag: document.getElementById("claimFlag").value.trim() || null,
+          isCustom: true
+        });
+        state.claims.unshift(newClaim);
+        saveClaims();
+        renderEvidence();
+        closeModal("addClaimModal");
+        showToast("Saved \"" + newClaim.title + "\" to local state");
+      });
+
+      document.getElementById("openResetConfirmBtn").addEventListener("click", () => openModal("resetModal"));
+      document.getElementById("confirmResetBtn").addEventListener("click", () => {
+        state.claims = DEFAULT_EVIDENCE.map(c => ({ ...c }));
+        state.evidenceBadgeFilter = "all";
+        state.evidenceLineageFilter = "all";
+        state.evidenceSearch = "";
+        document.getElementById("evidenceSearch").value = "";
+        document.getElementById("evidenceLineageFilter").value = "all";
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (_err) {
+          // ignore
+        }
+        renderEvidence();
+        closeModal("resetModal");
+        showToast("Restored 11 default evidence entries.");
+      });
+
+      document.getElementById("openExportBtn").addEventListener("click", () => {
+        renderExportPreview();
+        openModal("exportModal");
+      });
+
+      document.getElementById("exportTabJson").addEventListener("click", () => {
+        state.exportTab = "json";
+        renderExportPreview();
+      });
+
+      document.getElementById("exportTabReadme").addEventListener("click", () => {
+        state.exportTab = "readme";
+        renderExportPreview();
+      });
+
+      document.getElementById("copyExportBtn").addEventListener("click", () => {
+        const text = document.getElementById("exportPreview").textContent;
+        copyText(text, state.exportTab === "json" ? "JSON snapshot copied." : "README.md spec copied.");
+      });
+
+      document.getElementById("downloadExportBtn").addEventListener("click", () => {
+        if (state.exportTab === "json") {
+          downloadFile("helioscope369-snapshot.json", buildExportJson(), "application/json;charset=utf-8");
+        } else {
+          downloadFile("README.md", buildReadmeSpec(), "text/markdown;charset=utf-8");
+        }
+      });
+
+      document.querySelectorAll("[data-close-modal]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+      });
+
+      document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+      overlay.addEventListener("click", closeAllOverlays);
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") closeAllOverlays();
+      });
+
+      /* -------------------------------------------------------------------
+         INITIAL RENDER
+         ------------------------------------------------------------------- */
+      renderLineage();
+      renderEvidence();
+      renderBoard();
+    })();
+  </script>
+</body>
+</html>
